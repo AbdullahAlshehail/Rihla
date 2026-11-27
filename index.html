@@ -186,6 +186,57 @@ main{min-height:0;min-width:0;display:grid;grid-template-columns:1fr 432px;gap:1
 
 .toast{position:absolute;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:80%;background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-size:17px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
+
+/* v3: simpler flow */
+.app{grid-template-columns:1fr}
+.tabs{display:flex;gap:8px;margin-inline-start:16px}
+.tabs button{height:46px;padding:0 22px;border-radius:23px;font-weight:700;font-size:18px;color:var(--muted);border:1.5px solid var(--line2);background:#fff;display:flex;align-items:center;gap:8px}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.tabs .n{background:var(--tint);color:var(--brand);border-radius:12px;padding:0 9px;font-size:15px}
+.grid{--th:clamp(170px,calc((var(--H) - 192px)/2),300px)}
+div.tile{cursor:default}
+.tile .main{flex:1;min-height:0;display:flex;flex-direction:column;text-align:start}
+.tile .tx{display:block;padding:4px 12px 0}
+.tile .nm{min-width:0}
+.tile .pr{font-size:17px;line-height:1.2}
+.tile .nt{color:var(--muted);font-weight:400;font-size:13.5px;margin-inline-start:8px}
+.addbtn,.ctl{flex:none;height:54px;margin:6px 8px 8px;border-radius:14px}
+.addbtn{background:#fff;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center;gap:6px}
+.addbtn svg{width:22px;height:22px}
+.ctl{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;background:var(--brand);color:#fff;direction:ltr}
+.ctl button{height:54px;font-size:32px;line-height:1}
+.ctl .cq{font-size:27px;font-weight:700}
+.row{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;min-height:54px;border-bottom:1px solid var(--line);text-align:start;font-size:19px;line-height:1.5}
+.row .q{color:var(--brand);font-weight:700}
+.row .amt{font-size:20px}
+.row.auto{color:var(--muted);font-size:17px}
+.fin{flex:none;padding:10px 18px 2px;border-top:1px solid var(--line)}
+.fin .l1{display:flex;justify-content:space-between;align-items:baseline;font-size:28px;font-weight:700}
+.fin .l2{font-size:15.5px;font-weight:600;margin-top:2px;min-height:22px}
+.fin .l2.up{color:var(--ok)}.fin .l2.dn{color:var(--warn)}
+.chg{flex:none;margin:6px 12px 8px;height:54px;border-radius:14px;border:1.5px solid var(--line2);background:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+.chg svg{width:20px;height:20px}
+.chg:disabled{opacity:.35}
+.editbar{flex:none;margin:0 12px 6px;padding:6px 6px 6px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+[dir=rtl] .editbar{padding:6px 14px 6px 6px}
+.editbar button{height:40px;padding:0 14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:600}
+.numgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;direction:ltr}
+.numgrid button{height:clamp(72px,calc((var(--H) - 290px)/3),124px);border-radius:16px;background:#fff;border:1.5px solid var(--line2);font-size:36px;font-weight:700}
+.numgrid button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.numgrid button.txt{font-size:19px;direction:rtl}
+[dir=ltr] .numgrid button.txt{direction:ltr}
+.okbtn.danger{color:var(--bad);border-color:#E4B9B6}
+.kp.sm button{height:clamp(52px,calc((var(--H) - 404px)/4),88px)}
+.pm.big button{height:clamp(88px,calc((var(--H) - 420px)/2),132px)}
+.names{font-size:19px;line-height:1.7}
+.srow{grid-template-columns:70px 1fr auto 104px}
+.swrap{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.swrap:last-child{border-bottom:0}
+.swrap .srow{border-bottom:0}
+.sedit{height:52px;border-radius:12px;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;font-size:16px;line-height:1.15;background:#fff}
+.sedit small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.slock{text-align:center;color:var(--muted);font-size:14.5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active:not(:disabled){transform:none}}
 </style>
 </head>
@@ -194,14 +245,13 @@ main{min-height:0;min-width:0;display:grid;grid-template-columns:1fr 432px;gap:1
   <div class="app">
     <header class="top">
       <div class="wm">أموريا</div>
-      <button class="pillbtn" id="addCust" data-act="cust"></button>
+      <div class="tabs" id="tabs"></div>
       <span class="sp"></span>
       <span class="demo" id="demo"></span>
       <button class="pillbtn" id="fs" data-act="fs" hidden></button>
       <button class="pillbtn" data-lang="en">English</button>
       <button class="pillbtn" data-lang="ar">عربي</button>
     </header>
-    <nav class="side" id="side"></nav>
     <main id="main"></main>
   </div>
   <div class="page" id="page"></div>
@@ -242,46 +292,51 @@ const IC = {
 const ic = (k,c='currentColor',cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const CATS = [['top','star','#8A6A00'],['flowers','flower','#B03060'],['wrap','wrap','#8A3A0B'],['balloons','balloon','#4A3A8C'],['cards','card','#8A3A0B'],['vases','vase','#1E7A52'],['more','more','#6B5E63']];
 const MORE = [['ready','ready','#6E1F3A'],['gifts','gift','#8A5A00'],['decor','decor','#B03060'],['party','party','#A97F12'],['contracts','doc','#1F4B7A'],['website','globe','#1F6FB2']];
+IC.plus = '<path d="M12 5v14M5 12h14"/>';
 const T = {
- en:{demo:'Trial copy', fs:'Full screen', addCust:'Add customer', frame:'Shown at the cashier tablet size (1280 × 800). On the tablet itself it fills the screen.',
-  sell:'Sell', salesN:'Sales', stock:'Stock', myday:'My day', closeShift:'Close the shift',
+ en:{demo:'Trial copy', fs:'Full screen', frame:'Shown at the cashier tablet size (1280 × 800). On the tablet itself it fills the screen.',
+  sell:'Sell', salesN:"Today's sales",
   top:'Top sellers', flowers:'Flowers', wrap:'Wrapping', balloons:'Balloons', cards:'Cards', vases:'Vases & boxes', more:'More',
   ready:'Ready', gifts:'Gifts', decor:'Decor', party:'Party', contracts:'Contracts', website:'Website',
-  qHint:'Tap an item, then set how many here', bill:'Bill', clear:'Clear', empty:'Tap any item to start a sale',
-  greens:'Greens', greensN:'added automatically', sar:'SAR', total:'Total', pcs:'pcs',
-  bqList:'list price', tagUp:a=>`+${a} design`, tagDn:a=>`${a} off`,
-  addPhone:'Customer mobile', earnHint:a=>a?`earns ${a} SAR balance`:'earns 10% balance', cNewS:'New customer', balS:b=>`Balance ${b}`, pendS:p=>`${p} on hold`, earnS:a=>`earns ${a}`,
-  use:a=>`Use ${a}`, usedS:a=>`${a} used`, undo:'Undo', pay:'Pay', back:'Back',
-  qtyT:'How many', ok:'Done', removeItem:'Remove item',
-  priceT:'Bouquet price', listP:'List price', lowP:'Lowest price', quick:'Quick prices', setP:'Use this price', listChip:'list', lowChip:'lowest',
-  pUp:a=>`${a} SAR above the list price. Only we see this. The customer sees one bouquet price.`, pDn:a=>`${a} SAR discount. The owner gets a notice.`, pEq:'At the list price.', pLow:f=>`The lowest allowed price is ${f} SAR.`,
-  custT:'Customer mobile', custWhy:'The customer earns 10% balance on any bill of 50 SAR or more, and can use it after 24 hours.', custTry:'To try it: number 555000111 has a balance of 30 SAR.',
-  custOk:'Use this number', custNone:'Continue without a number', custBad:'9 digits, starting with 5', cNew:'New customer. No balance yet.', cBal:b=>`Has a balance of ${b} SAR.`, cPend:p=>`${p} SAR more becomes usable after 24 hours.`,
-  payT:'Payment', custPays:'Customer pays', method:'Payment method', cash:'Cash', mada:'Mada card', stc:'STC Pay', bank:'Bank transfer', confirm:(t,m)=>`Confirm · ${t} SAR · ${m}`, pick:'Choose a payment method',
-  addPhonePay:a=>`Add customer mobile${a?` · earns ${a} SAR`:''}`, usedL:'Amoria balance',
-  doneT:'Sale saved', doneSub:'Trial copy. Nothing was recorded in the real system.', newSale:'New sale', viewRc:'View the receipt', earnC:a=>`The customer earned ${a} SAR, usable after 24 hours.`,
-  rcT:'Receipt', rcCust:'Customer copy', rcCustSub:'What the customer sees', rcOwn:'Owner record', rcOwnSub:'Only in the owner page', rCat:'List price', rUp:'Design value (hidden)', rDn:'Discount', rPaid:'Paid', thanks:'Thank you · AMORIA', earnR:a=>`You earned ${a} SAR balance, usable after 24 hours`,
-  salesT:'Trial sales', sCount:'Bills', sTotal:'Total', sPhone:'Bills with a mobile', sEmpty:'No trial sales yet. Finish a sale and it shows here.', sClear:'Clear trial data', noNum:'No number',
+  add:'Add', bill:'Bill', clear:'Clear', empty:'Press "Add" on any item', greens:'Greens (automatic)', sar:'SAR',
+  total:'Total', finalP:'Final price', up:(c,a)=>`Calculated ${c} · ${a} more, hidden from the customer`, dn:(c,a)=>`Calculated ${c} · ${a} discount, owner is notified`,
+  chg:'Change the price', pay:'Pay', back:'Back', ok:'Done',
+  qtyStem:n=>`How many ${n}?`, qtyItem:n=>`How many · ${n}`, other:'Other number', removeItem:'Remove from the bill',
+  priceT:'Final price', priceHelp:'Type the price the customer will pay.', calcL:'Calculated price', lowL:'Lowest allowed',
+  pEq:'Same as the calculated price.', pUp:a=>`${a} SAR more. We record it. It does not show on the customer receipt.`, pDn:a=>`${a} SAR discount. The owner gets a notice.`,
+  pLow:f=>`Not allowed. The lowest price is ${f} SAR.`, pHi:'This price is much higher than the items entered. Check that you entered all the flowers.', setP:'Use this price', setHi:'The price is right, use it',
+  payT:'Payment', custL:'Customer mobile (optional)', custSub:'Earns 10% balance and gets the receipt on WhatsApp.', cNew:'New customer.', cBal:b=>`Balance: ${b} SAR.`, cPend:p=>`${p} SAR more unlocks after 24 hours.`, cEarn:a=>`Earns ${a} SAR from this bill.`,
+  use:a=>`Use ${a} SAR of the balance`, undoUse:'Do not use the balance', custBad:'9 digits, starting with 5', phoneFix:'The mobile number is not complete. Finish it or clear it.',
+  custPays:'Customer pays', pickM:'Press the payment method to save the sale', saveM:'Press the payment method to save the changes', cash:'Cash', mada:'Mada card', stc:'STC Pay', bank:'Bank transfer',
+  doneT:'Done · sale saved', doneE:'Done · changes saved', doneSub:'Trial copy. Nothing was recorded in the real system.', waNote:'In the real cashier the customer gets the receipt and balance on WhatsApp.',
+  editHint:"Made a mistake? You can edit it from Today's sales for 2 hours.", newSale:'New sale', viewRc:'View the receipt',
+  rcT:'Receipt', rcCust:'Customer receipt', rcCustSub:'No details and no item prices', rcOwn:'Internal record', rcOwnSub:'Only the owner sees this', bqGen:'Flower bouquet', incl:a=>`Includes ${a} SAR discount`,
+  usedL:'Amoria balance', paid:'Paid', rUpB:'Added on the bouquet', rUp:'Added', rDn:'Discount', rCalc:'Calculated price', hiFlag:'High increase · check the items', edited:n=>`Edited ${n} time${n>1?'s':''}`, was:x=>`was ${x} SAR`, thanks:'Thank you · AMORIA', earnR:a=>`You earned ${a} SAR balance, usable after 24 hours`,
+  salesT:"Today's sales", sCount:'Bills', sTotal:'Total', sPhone:'With a mobile', sEmpty:'No sales yet. Finish a sale and it shows here.', edit:'Edit', left:m=>`${m} left`, locked:'Locked',
+  lockNote:'A sale can be edited for 2 hours. After that it is locked and only the owner can change it.', sClear:'Clear trial data', age:'Try the lock (move time 3 hours)', noNum:'No number', tUp:a=>`+${a}`, tDn:a=>`${a} off`, tEd:'Edited',
+  editing:x=>`Editing the ${x} bill`, cancel:'Cancel', saveEdit:'Save changes',
   na:'Not part of this trial. It stays as it is in the live cashier.', moreT:'More sections', naShort:'not in this trial'},
- ar:{demo:'نسخة تجربة', fs:'ملء الشاشة', addCust:'إضافة عميل', frame:'معروضة بمقاس تابلت الكاشير (1280 × 800). على التابلت نفسه تفتح بكامل الشاشة.',
-  sell:'البيع', salesN:'المبيعات', stock:'المخزون', myday:'يومي', closeShift:'إقفال الوردية',
+ ar:{demo:'نسخة تجربة', fs:'ملء الشاشة', frame:'معروضة بمقاس تابلت الكاشير (1280 × 800). على التابلت نفسه تفتح بكامل الشاشة.',
+  sell:'بيع', salesN:'مبيعات اليوم',
   top:'الأكثر طلباً', flowers:'الورد', wrap:'التغليف', balloons:'البالونات', cards:'الكروت', vases:'فازات وبوكسات', more:'المزيد',
   ready:'جاهز', gifts:'هدايا', decor:'ديكور', party:'حفلات', contracts:'العقود', website:'الموقع',
-  qHint:'اضغط على الصنف، وحدد العدد من هنا', bill:'الفاتورة', clear:'مسح', empty:'اضغط على أي صنف عشان تبدأ',
-  greens:'جرينز', greensN:'تنحسب لحالها', sar:'ريال', total:'المجموع', pcs:'قطع',
-  bqList:'سعر القائمة', tagUp:a=>`+${a} تنسيق`, tagDn:a=>`خصم ${a}`,
-  addPhone:'جوال العميل', earnHint:a=>a?`يكسب ${a} ريال رصيد`:'يكسب 10% رصيد', cNewS:'عميل جديد', balS:b=>`رصيد ${b}`, pendS:p=>`${p} معلق`, earnS:a=>`يكسب ${a}`,
-  use:a=>`استخدم ${a}`, usedS:a=>`انخصم ${a}`, undo:'تراجع', pay:'ادفع', back:'رجوع',
-  qtyT:'العدد', ok:'تم', removeItem:'حذف الصنف',
-  priceT:'سعر البوكيه', listP:'سعر القائمة', lowP:'أقل سعر', quick:'أسعار سريعة', setP:'اعتماد السعر', listChip:'القائمة', lowChip:'أقل سعر',
-  pUp:a=>`زيادة ${a} ريال على سعر القائمة. تظهر عندنا بس، والعميل يشوف سعر البوكيه فقط.`, pDn:a=>`خصم ${a} ريال. يوصل إشعار للمالك.`, pEq:'على سعر القائمة.', pLow:f=>`أقل سعر مسموح ${f} ريال.`,
-  custT:'جوال العميل', custWhy:'العميل يكسب 10% رصيد على أي فاتورة من 50 ريال، ويقدر يستخدمه بعد 24 ساعة.', custTry:'للتجربة: الرقم 555000111 عنده رصيد 30 ريال.',
-  custOk:'اعتماد الرقم', custNone:'كمل بدون رقم', custBad:'9 أرقام ويبدأ بـ 5', cNew:'عميل جديد. ما عنده رصيد.', cBal:b=>`عنده رصيد ${b} ريال.`, cPend:p=>`وفيه ${p} ريال تتفعل بعد 24 ساعة.`,
-  payT:'الدفع', custPays:'العميل يدفع', method:'طريقة الدفع', cash:'كاش', mada:'مدى', stc:'STC Pay', bank:'تحويل بنكي', confirm:(t,m)=>`تأكيد · ${t} ريال · ${m}`, pick:'اختر طريقة الدفع',
-  addPhonePay:a=>`أضف جوال العميل${a?` · يكسب ${a} ريال`:''}`, usedL:'رصيد أموريا',
-  doneT:'انحفظت البيعة', doneSub:'نسخة تجربة. ما تسجل شي في النظام الفعلي.', newSale:'بيعة جديدة', viewRc:'عرض الفاتورة', earnC:a=>`العميل كسب ${a} ريال، تتفعل بعد 24 ساعة.`,
-  rcT:'الفاتورة', rcCust:'نسخة العميل', rcCustSub:'اللي يشوفه العميل', rcOwn:'سجل المالك', rcOwnSub:'يظهر في صفحة المالك بس', rCat:'سعر القائمة', rUp:'قيمة التنسيق (مخفية)', rDn:'خصم', rPaid:'المدفوع', thanks:'شكراً لك · AMORIA', earnR:a=>`كسبت ${a} ريال رصيد، تتفعل بعد 24 ساعة`,
-  salesT:'مبيعات التجربة', sCount:'عدد الفواتير', sTotal:'الإجمالي', sPhone:'فواتير برقم جوال', sEmpty:'ما فيه مبيعات تجربة للحين. كمل بيعة وتطلع هنا.', sClear:'مسح بيانات التجربة', noNum:'بدون رقم',
+  add:'إضافة', bill:'الفاتورة', clear:'مسح', empty:'اضغط «إضافة» على أي صنف', greens:'جرينز (تلقائي)', sar:'ريال',
+  total:'المجموع', finalP:'السعر النهائي', up:(c,a)=>`المحسوب ${c} · زيادة ${a} ما تظهر للعميل`, dn:(c,a)=>`المحسوب ${c} · خصم ${a} يوصل للمالك`,
+  chg:'تغيير السعر', pay:'ادفع', back:'رجوع', ok:'تم',
+  qtyStem:n=>`كم حبة ${n}؟`, qtyItem:n=>`كم العدد · ${n}`, other:'رقم ثاني', removeItem:'حذف من الفاتورة',
+  priceT:'السعر النهائي', priceHelp:'اكتب السعر اللي بيدفعه العميل.', calcL:'السعر المحسوب', lowL:'أقل سعر مسموح',
+  pEq:'نفس السعر المحسوب.', pUp:a=>`زيادة ${a} ريال. تتسجل عندنا وما تظهر في فاتورة العميل.`, pDn:a=>`خصم ${a} ريال. يوصل إشعار للمالك.`,
+  pLow:f=>`ما ينفع. أقل سعر مسموح ${f} ريال.`, pHi:'السعر أعلى بكثير من الأصناف المسجلة. تأكد إنك سجلت كل الورد.', setP:'اعتماد السعر', setHi:'السعر صحيح، اعتمد',
+  payT:'الدفع', custL:'جوال العميل (اختياري)', custSub:'يكسب 10% رصيد وتوصله الفاتورة واتساب.', cNew:'عميل جديد.', cBal:b=>`رصيده ${b} ريال.`, cPend:p=>`وفيه ${p} ريال تتفعل بعد 24 ساعة.`, cEarn:a=>`يكسب ${a} ريال من هالفاتورة.`,
+  use:a=>`استخدم ${a} ريال من رصيده`, undoUse:'لا تستخدم الرصيد', custBad:'9 أرقام ويبدأ بـ 5', phoneFix:'رقم الجوال ناقص. كمله أو امسحه.',
+  custPays:'العميل يدفع', pickM:'اضغط طريقة الدفع وتنحفظ البيعة', saveM:'اضغط طريقة الدفع وينحفظ التعديل', cash:'كاش', mada:'مدى', stc:'STC Pay', bank:'تحويل بنكي',
+  doneT:'تم · انحفظت البيعة', doneE:'تم · انحفظ التعديل', doneSub:'نسخة تجربة. ما تسجل شي في النظام الفعلي.', waNote:'في الكاشير الفعلي توصله الفاتورة ورصيده على الواتساب.',
+  editHint:'غلطت؟ تقدر تعدلها من «مبيعات اليوم» خلال ساعتين.', newSale:'بيعة جديدة', viewRc:'عرض الفاتورة',
+  rcT:'الفاتورة', rcCust:'فاتورة العميل', rcCustSub:'بدون تفاصيل وبدون أسعار الأصناف', rcOwn:'السجل الداخلي', rcOwnSub:'يشوفه المالك بس', bqGen:'بوكيه ورد', incl:a=>`شامل خصم ${a} ريال`,
+  usedL:'رصيد أموريا', paid:'المدفوع', rUpB:'زيادة على البوكيه', rUp:'زيادة', rDn:'خصم', rCalc:'السعر المحسوب', hiFlag:'زيادة عالية · راجع الأصناف', edited:n=>`تعدلت ${n} مرة`, was:x=>`كانت ${x} ريال`, thanks:'شكراً لك · AMORIA', earnR:a=>`كسبت ${a} ريال رصيد، تتفعل بعد 24 ساعة`,
+  salesT:'مبيعات اليوم', sCount:'عدد الفواتير', sTotal:'الإجمالي', sPhone:'برقم جوال', sEmpty:'ما فيه مبيعات للحين. كمل بيعة وتطلع هنا.', edit:'تعديل', left:m=>`باقي ${m}`, locked:'مقفلة',
+  lockNote:'التعديل مفتوح ساعتين بعد البيعة. بعدها تقفل، والمالك بس يقدر يعدلها.', sClear:'مسح بيانات التجربة', age:'جرب القفل (قدّم الوقت 3 ساعات)', noNum:'بدون رقم', tUp:a=>`+${a}`, tDn:a=>`خصم ${a}`, tEd:'معدلة',
+  editing:x=>`تعديل فاتورة ${x}`, cancel:'إلغاء', saveEdit:'حفظ التعديل',
   na:'مو ضمن التجربة، يبقى مثل ما هو في الكاشير الحالي.', moreT:'باقي الأقسام', naShort:'مو ضمن التجربة'}
 };
 const ITEMS = [
@@ -315,23 +370,29 @@ const ITEMS = [
 ];
 const TOP = ['jouri','chrys','baby','single','wstd','wlux','helium','card'];
 const BY = Object.fromEntries(ITEMS.map(i=>[i.k,i]));
-const RULE = {maxDiscPct:.12, earnPct:.10, earnMin:50, redeemMin:150, redeemShare:.20, greensPct:.08, greensMin:5};
+const RULE = {maxDiscPct:.12, hiPct:.6, editMs:2*3600e3, earnPct:.10, earnMin:50, redeemMin:150, redeemShare:.20, greensPct:.08, greensMin:5};
+const QUICK = [1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50];
 
 /* trial storage: this device only */
-const KEY = 'amoria_trial_v2';
+const KEY = 'amoria_trial_v3';
 let DB = {sales:[], wallets:{'555000111':{bal:30,pend:0}}, lang:'ar'};
 try{ const r = JSON.parse(localStorage.getItem(KEY)||'null'); if(r && Array.isArray(r.sales)) DB = Object.assign(DB, r); }catch(e){}
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} };
 const wal = ph => DB.wallets[ph] || {bal:0,pend:0};
+const okPhone = v => /^5\d{8}$/.test(v||'');
+function applyWallet(x, sign){ if(!x.phone) return; const w = DB.wallets[x.phone] = wal(x.phone); w.bal -= sign*x.used; w.pend += sign*x.earn; }
 
-const S = {lang:DB.lang, view:'sell', sec:'top', cart:{}, sel:null, adj:0, phone:'', useWallet:false};
+const S = {lang:DB.lang, view:'sell', sec:'top', cart:{}, adj:0, edit:null};
 let P = null; // open full page
 const $ = id => document.getElementById(id);
 const t = k => T[S.lang][k];
 const nm = i => i[S.lang];
-const sar = n => `<span class="num">${n}</span> ${t('sar')}`;
+const num = n => `<span class="num">${n}</span>`;
+const sar = n => `${num(n)} ${t('sar')}`;
+const hm = ms => new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const canEdit = x => Date.now()-x.at < RULE.editMs && new Date(x.at).toDateString()===new Date().toDateString();
 
-function calc(){
+function calc(ph='', useW=false){
   const stems = ITEMS.filter(i=>i.type==='stem' && S.cart[i.k]);
   const wraps = ITEMS.filter(i=>i.type==='wrap' && S.cart[i.k]);
   const isBq = stems.length>0;
@@ -339,49 +400,48 @@ function calc(){
   const others = ITEMS.filter(i=>S.cart[i.k] && !bqParts.includes(i));
   const flowersVal = stems.reduce((s,i)=>s+i.p*S.cart[i.k],0);
   const greens = isBq ? Math.max(RULE.greensMin, Math.round(flowersVal*RULE.greensPct)) : 0;
-  const ref = bqParts.reduce((s,i)=>s+i.p*S.cart[i.k],0) + greens;
-  const maxDisc = isBq ? Math.max(5, Math.floor(ref*RULE.maxDiscPct/5)*5) : 0;
-  if(!isBq) S.adj = 0;
-  if(S.adj < -maxDisc) S.adj = -maxDisc;
-  const bq = ref + S.adj;
-  const gross = bq + others.reduce((s,i)=>s+i.p*S.cart[i.k],0);
-  const w = S.phone ? wal(S.phone) : {bal:0,pend:0};
-  const canUse = w.bal>0 && gross>=RULE.redeemMin ? Math.min(w.bal, Math.floor(gross*RULE.redeemShare)) : 0;
-  if(!canUse) S.useWallet = false;
-  const used = S.useWallet ? canUse : 0;
-  const total = gross - used;
-  const earnIf = total>=RULE.earnMin ? Math.round(total*RULE.earnPct) : 0;
   const pcs = Object.values(S.cart).reduce((a,b)=>a+b,0);
+  const ref = [...bqParts,...others].reduce((s,i)=>s+i.p*S.cart[i.k],0) + greens;   // calculated price
+  const maxDisc = Math.floor(ref*RULE.maxDiscPct/5)*5;
+  if(!pcs) S.adj = 0;
+  if(S.adj < -maxDisc) S.adj = -maxDisc;
+  const final = ref + S.adj;
+  const w = okPhone(ph) ? wal(ph) : {bal:0,pend:0};
+  const canUse = w.bal>0 && final>=RULE.redeemMin ? Math.min(w.bal, Math.floor(final*RULE.redeemShare)) : 0;
+  const used = useW ? canUse : 0, total = final - used;
+  const earn = okPhone(ph) && total>=RULE.earnMin ? Math.round(total*RULE.earnPct) : 0;
   const nameKeys = [...stems].sort((a,b)=>b.p*S.cart[b.k]-a.p*S.cart[a.k]).slice(0,3).map(i=>i.k);
-  return {stems,isBq,bqParts,others,greens,ref,maxDisc,floor:ref-maxDisc,bq,gross,w,canUse,used,total,earnIf,earn:S.phone?earnIf:0,pcs,nameKeys};
+  return {stems,isBq,bqParts,others,greens,ref,maxDisc,floor:ref-maxDisc,final,w,canUse,used,total,earn,pcs,nameKeys};
 }
 function bqName(keys){
   const names = keys.map(k=>nm(BY[k]));
   if(S.lang==='ar') return 'بوكيه '+names.join(' و');
   return names.join(names.length>2?', ':' & ')+' bouquet';
 }
-function snapshot(){
-  const c = calc(), row = i => ({k:i.k,q:S.cart[i.k],p:i.p});
-  return {isBq:c.isBq, parts:c.bqParts.map(row), others:c.others.map(row), greens:c.greens, ref:c.ref, adj:S.adj, bq:c.bq, nameKeys:c.nameKeys, used:c.used, total:c.total, earn:c.earn, phone:S.phone, pcs:c.pcs};
+function snapshot(ph, useW){
+  const c = calc(ph, useW), row = i => ({k:i.k,q:S.cart[i.k],p:i.p});
+  return {isBq:c.isBq, parts:c.bqParts.map(row), others:c.others.map(row), greens:c.greens, ref:c.ref, adj:S.adj, final:c.final, hi:S.adj > c.ref*RULE.hiPct,
+    nameKeys:c.nameKeys, used:c.used, total:c.total, earn:c.earn, phone:okPhone(ph)?ph:'', pcs:c.pcs};
 }
-function describe(x){ return (x.isBq?[bqName(x.nameKeys)]:[]).concat(x.others.map(r=>`${nm(BY[r.k])} × ${r.q}`)).join(' · '); }
+const itemTxt = r => `${nm(BY[r.k])}${r.q>1?` × ${num(r.q)}`:''}`;
+const describe = x => (x.isBq?[bqName(x.nameKeys)]:[]).concat(x.others.map(itemTxt)).join(' · ');      // internal
+const custNames = x => (x.isBq?[t('bqGen')]:[]).concat(x.others.map(itemTxt));                            // what the customer sees
 
 /* ---------- main screen ---------- */
 function renderChrome(){
   $('demo').textContent = t('demo');
-  $('addCust').innerHTML = ic('user')+`<span>${t('addCust')}</span>`;
   $('fs').innerHTML = ic('full')+`<span>${t('fs')}</span>`;
   $('cap').textContent = t('frame');
-  $('side').innerHTML = [['sell','sell','#6E1F3A','sell'],['salesN','sales','#1F6FB2','sales'],['stock','stock','#1E7A52'],['myday','day','#A97F12']]
-    .map(([k,i,c,v])=>`<button class="${v===S.view?'on':''}" ${v?`data-view="${v}"`:'data-act="na"'}>${ic(i,c)}<span>${t(k)}</span></button>`).join('')
-    + `<button class="close" data-act="na">${ic('lock','#fff')}<span>${t('closeShift')}</span></button>`;
+  $('tabs').innerHTML = `<button class="${S.view==='sell'?'on':''}" data-view="sell">${t('sell')}</button>
+    <button class="${S.view==='sales'?'on':''}" data-view="sales">${t('salesN')}${DB.sales.length?` <span class="n num">${DB.sales.length}</span>`:''}</button>`;
 }
 function tile(i){
   const q = S.cart[i.k]||0, note = S.lang==='ar' ? i.nar : i.nen;
   const pic = i.img ? `<div class="pic" style="background-image:url(${IMG[i.img]||''})"></div>` : `<div class="ico"><span>${ic(i.icon||'flower','#6E1F3A')}</span></div>`;
-  return `<button class="tile ${i.look||''} ${q?'on':''}" data-add="${i.k}" data-n="1" aria-label="${nm(i)}">${pic}
-    <div class="tx"><div class="nm">${nm(i)}</div><div class="pr">${sar(i.p)}${note?`<small>${note}</small>`:''}</div></div>
-    ${q?`<span class="badge num">${q}</span>`:''}</button>`;
+  return `<div class="tile ${i.look||''} ${q?'on':''}"><button class="main" data-main="${i.k}" aria-label="${nm(i)}">${pic}
+      <div class="tx"><div class="nm">${nm(i)}</div><div class="pr">${sar(i.p)}${note?`<span class="nt">${note}</span>`:''}</div></div></button>
+    ${q ? `<div class="ctl"><button data-add="${i.k}" data-n="-1" aria-label="−1">−</button><button class="cq num" data-qty="${i.k}">${q}</button><button data-add="${i.k}" data-n="1" aria-label="+1">+</button></div>`
+        : `<button class="addbtn" data-main="${i.k}">${ic('plus')}<span>${t('add')}</span></button>`}</div>`;
 }
 function sellHTML(){
   const c = calc();
@@ -393,128 +453,100 @@ function sellHTML(){
   }).join('');
   const list = S.sec==='top' ? TOP.map(k=>BY[k]) : ITEMS.filter(i=>i.sec===S.sec);
   const grid = list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : `<p class="note">${t('na')}</p>`;
-  const sel = S.sel && S.cart[S.sel] ? BY[S.sel] : null;
-  const qbar = sel ? `<div class="qbar on"><span class="qname">${nm(sel)}</span>
-      <button class="rnd" data-add="${sel.k}" data-n="-1" aria-label="−1">−</button>
-      <button class="qn num" data-qty="${sel.k}">${S.cart[sel.k]}</button>
-      <button class="rnd plus" data-add="${sel.k}" data-n="1" aria-label="+1">+</button>
-      ${[5,10,15,20,30,50].map(n=>`<button class="set num" data-set="${sel.k}" data-n="${n}">${n}</button>`).join('')}</div>`
-    : `<div class="qbar"><span class="hint">${t('qHint')}</span></div>`;
-
-  const line = i => { const q = S.cart[i.k]; return `<div class="ln"><div class="n"><b>${nm(i)}</b><small>${sar(i.p)}</small></div>
-      <div class="st"><button data-add="${i.k}" data-n="-1" aria-label="−1">−</button><button class="q num" data-qty="${i.k}">${q}</button><button data-add="${i.k}" data-n="1" aria-label="+1">+</button></div>
-      <div class="amt num">${i.p*q}</div></div>`; };
+  const line = i => `<button class="row" data-qty="${i.k}"><span>${nm(i)} <b class="q">× ${num(S.cart[i.k])}</b></span><span class="amt num">${i.p*S.cart[i.k]}</span></button>`;
   let lines = '';
   if(!c.pcs) lines = `<div class="empty">${t('empty')}</div>`;
-  else {
-    lines += c.bqParts.map(line).join('');
-    if(c.isBq) lines += `<div class="ln"><div class="n"><b>${t('greens')}</b><small>${t('greensN')}</small></div><div></div><div class="amt num">${c.greens}</div></div>`;
-    lines += c.others.map(line).join('');
-  }
-  let bq = '';
-  if(c.isBq){
-    const tag = S.adj>0 ? `<span class="tag up">${t('tagUp')(S.adj)}</span>` : S.adj<0 ? `<span class="tag dn">${t('tagDn')(-S.adj)}</span>` : `<span class="tag">${t('bqList')}</span>`;
-    bq = `<div class="bq"><div class="bn"><b>${bqName(c.nameKeys)}</b>${tag}</div><button class="bqbtn" data-act="price" aria-label="${t('priceT')}"><span class="num">${c.bq}</span>${ic('edit')}</button></div>`;
-  }
-  let cust;
-  if(S.phone){
-    const bits = [c.w.bal ? t('balS')(c.w.bal) : t('cNewS')];
-    if(c.used) bits.push(t('usedS')(c.used));
-    if(c.earn) bits.push(t('earnS')(c.earn));
-    cust = `<div class="cust has"><button class="cmain" data-act="cust">${ic('user')}<span><b class="ltr">+966 ${S.phone}</b><small>${bits.join(' · ')}</small></span></button>
-      ${c.used?`<button class="usebtn" data-act="wallet">${t('undo')}</button>`:c.canUse?`<button class="usebtn" data-act="wallet">${t('use')(c.canUse)}</button>`:''}</div>`;
-  } else cust = `<div class="cust"><button class="cmain" data-act="cust">${ic('user')}<span><b>${t('addPhone')}</b><small>${t('earnHint')(c.earnIf)}</small></span></button></div>`;
-
-  return `<section class="prod"><div class="cats" role="tablist">${cats}</div><div class="gridwrap" id="gw">${grid}</div>${qbar}</section>
-    <aside class="bill"><div class="bhead"><b>${t('bill')}</b>${c.pcs?`<button class="linkbtn" data-act="clear">${t('clear')}</button>`:''}</div>
-      <div class="lines" id="lines">${lines}</div>${bq}
-      <div class="tot"><span>${t('total')} ${c.pcs?`<small><span class="num">${c.pcs}</span> ${t('pcs')}</small>`:''}</span><span>${sar(c.total)}</span></div>
-      ${cust}
-      <button class="paybtn" data-act="pay" ${c.pcs?'':'disabled'}><span>${t('pay')}</span><span>${sar(c.total)}</span></button></aside>`;
+  else lines = c.bqParts.map(line).join('') + (c.isBq?`<div class="row auto"><span>${t('greens')}</span><span class="amt num">${c.greens}</span></div>`:'') + c.others.map(line).join('');
+  const l2 = S.adj>0 ? `<div class="l2 up">${t('up')(c.ref,S.adj)}</div>` : S.adj<0 ? `<div class="l2 dn">${t('dn')(c.ref,-S.adj)}</div>` : '';
+  const ed = S.edit!==null ? `<div class="editbar"><span>${t('editing')(hm(DB.sales[S.edit].at))}</span><button data-act="cancelEdit">${t('cancel')}</button></div>` : '';
+  return `<section class="prod"><div class="cats" role="tablist">${cats}</div><div class="gridwrap" id="gw">${grid}</div></section>
+    <aside class="bill"><div class="bhead"><b>${t('bill')}</b>${c.pcs&&S.edit===null?`<button class="linkbtn" data-act="clear">${t('clear')}</button>`:''}</div>
+      ${ed}<div class="lines" id="lines">${lines}</div>
+      <div class="fin"><div class="l1"><span>${S.adj?t('finalP'):t('total')}</span><span>${sar(c.final)}</span></div>${l2}</div>
+      <button class="chg" data-act="price" ${c.pcs?'':'disabled'}>${ic('edit')}<span>${t('chg')}</span></button>
+      <button class="paybtn" data-act="pay" ${c.pcs?'':'disabled'}><span>${S.edit!==null?t('saveEdit'):t('pay')}</span><span>${sar(c.final)}</span></button></aside>`;
+}
+function saleTags(x){
+  return (x.adj>0?`<span class="tag up">${t('tUp')(x.adj)}</span>`:'') + (x.adj<0?`<span class="tag dn">${t('tDn')(-x.adj)}</span>`:'') + (x.edits&&x.edits.length?`<span class="tag">${t('tEd')}</span>`:'');
 }
 function salesHTML(){
   const L = DB.sales, tot = L.reduce((s,x)=>s+x.total,0), ph = L.filter(x=>x.phone).length;
-  const rows = L.map((x,i)=>`<button class="srow" data-sale="${i}"><span class="num muted">${new Date(x.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span>
+  const rows = L.map((x,i)=>{
+    const left = RULE.editMs-(Date.now()-x.at), m = Math.max(0,Math.ceil(left/60000));
+    const side = canEdit(x) ? `<button class="sedit" data-edit="${i}">${t('edit')}<small>${t('left')(`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`)}</small></button>` : `<div class="slock">${ic('lock')}<div>${t('locked')}</div></div>`;
+    return `<div class="swrap"><button class="srow" data-sale="${i}"><span class="num muted">${hm(x.at)}</span>
      <span class="d"><b>${describe(x)}</b><small>${t(x.method)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</small></span>
-     ${x.adj>0?`<span class="tag up">${t('tagUp')(x.adj)}</span>`:x.adj<0?`<span class="tag dn">${t('tagDn')(-x.adj)}</span>`:'<span></span>'}
-     <span class="a">${sar(x.total)}</span></button>`).join('');
-  return `<section class="sales"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:23px">${t('salesT')}</b>${L.length?`<button class="linkbtn" data-act="wipe">${t('sClear')}</button>`:''}</div>
+     <span class="tags">${saleTags(x)}</span><span class="a">${sar(x.total)}</span></button>${side}</div>`; }).join('');
+  return `<section class="sales"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="flex:1"><b style="font-size:23px">${t('salesT')}</b><div class="muted" style="font-size:15px">${t('lockNote')}</div></span>
+      ${L.length?`<button class="linkbtn" data-act="age">${t('age')}</button><button class="linkbtn" data-act="wipe">${t('sClear')}</button>`:''}</div>
     <div class="stats"><div class="stat"><small>${t('sCount')}</small><b class="num">${L.length}</b></div><div class="stat"><small>${t('sTotal')}</small><b>${sar(tot)}</b></div>
       <div class="stat"><small>${t('sPhone')}</small><b class="num">${ph} / ${L.length}${L.length?` · ${Math.round(ph/L.length*100)}%`:''}</b></div></div>
     <div class="slist">${rows||`<div class="empty">${t('sEmpty')}</div>`}</div></section>`;
 }
 /* ---------- full pages ---------- */
-const head = (title) => `<div class="phead"><button class="back" data-act="back">${ic('back','currentColor','flip')}<span>${t('back')}</span></button><h1>${title}</h1></div>`;
-const keys = () => `<div class="kp">${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button data-k="${k}" class="${/\d/.test(k)?'':'fn'}">${k}</button>`).join('')}</div>`;
-function rcRows(x){
-  const row = (a,b,cls='') => `<tr class="${cls}"><td>${a}</td><td>${b}</td></tr>`, it = r => `${nm(BY[r.k])} × <span class="num">${r.q}</span>`;
-  let cu = '', ow = '';
-  if(x.isBq){
-    cu += row(bqName(x.nameKeys), sar(x.bq));
-    ow += x.parts.map(r=>row(it(r), `<span class="num">${r.p*r.q}</span>`)).join('') + row(t('greens'), `<span class="num">${x.greens}</span>`) + row(t('rCat'), `<span class="num">${x.ref}</span>`);
-    if(x.adj>0) ow += row(t('rUp'), `<span class="num">+${x.adj}</span>`, 'up');
-    if(x.adj<0) ow += row(t('rDn'), `<span class="num">−${-x.adj}</span>`, 'dn');
-  }
-  x.others.forEach(r=>{ const h = row(it(r), sar(r.p*r.q)); cu += h; ow += h; });
-  if(x.used){ const h = row(t('usedL'), `<span class="num">−${x.used}</span> ${t('sar')}`); cu += h; ow += h; }
-  return {cu: cu + row(t('total'), sar(x.total), 't'), ow: ow + row(t('rPaid'), sar(x.total), 't')};
+const head = title => `<div class="phead"><button class="back" data-act="back">${ic('back','currentColor','flip')}<span>${t('back')}</span></button><h1>${title}</h1></div>`;
+const keys = (cls='') => `<div class="kp ${cls}">${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map(k=>`<button data-k="${k}" class="${/\d/.test(k)?'':'fn'}">${k}</button>`).join('')}</div>`;
+function rcHTML(x){
+  const row = (a,b,cls='') => `<tr class="${cls}"><td>${a}</td><td>${b}</td></tr>`;
+  let cu = custNames(x).map(n=>row(n,'')).join('');
+  if(x.used) cu += row(t('usedL'), `${num('−'+x.used)} ${t('sar')}`);
+  cu += row(t('total'), sar(x.total), 't');
+  const orow = r => row(`${nm(BY[r.k])} × ${num(r.q)}`, num(r.p*r.q));
+  let ow = x.parts.map(orow).join('') + (x.isBq?row(t('greens'), num(x.greens)):'') + x.others.map(orow).join('');
+  ow += row(t('rCalc'), num(x.ref));
+  if(x.adj>0) ow += row(x.isBq?t('rUpB'):t('rUp'), num('+'+x.adj), 'up');
+  if(x.adj<0) ow += row(t('rDn'), num('−'+(-x.adj)), 'dn');
+  if(x.used) ow += row(t('usedL'), num('−'+x.used));
+  ow += row(t('paid'), sar(x.total), 't');
+  const notes = [x.hi?`<div class="msg dn">${t('hiFlag')}</div>`:'', x.edits&&x.edits.length?`<div class="msg">${t('edited')(x.edits.length)} · ${x.edits.map(e=>`${hm(e.at)} ${t('was')(e.total)}`).join(' · ')}</div>`:''].join('');
+  return `<div class="card rc paper"><h2>${t('rcCust')}</h2><div class="muted" style="font-size:15px">${t('rcCustSub')}</div><table>${cu}</table>
+      <div class="muted" style="text-align:center;font-size:15px">${x.adj<0?t('incl')(-x.adj)+'<br>':''}${x.earn?t('earnR')(x.earn)+'<br>':''}${t('thanks')}</div></div>
+    <div class="card rc"><h2>${t('rcOwn')}</h2><div class="muted" style="font-size:15px">${t('rcOwnSub')} · ${hm(x.at)} · ${t(x.method)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</div><table>${ow}</table>${notes}</div>`;
 }
 function pageHTML(){
-  const c = calc();
   if(P.t==='qty'){
-    const i = BY[P.k];
-    return head(`${t('qtyT')} · ${nm(i)}`) + `<div class="pbody"><div class="card"><div class="muted">${nm(i)} · ${sar(i.p)}</div><div class="big num">${Number(P.v||0)}</div>
-      <div class="chips">${[1,5,10,15,20,25,30,50].map(n=>`<button class="chip num ${Number(P.v)===n?'on':''}" data-v="${n}">${n}</button>`).join('')}</div>
-      <span style="flex:1"></span><button class="okbtn ghost" data-act="qtyZero">${t('removeItem')}</button></div>
+    const i = BY[P.k], q = S.cart[P.k]||0, title = i.type==='stem' ? t('qtyStem')(nm(i)) : t('qtyItem')(nm(i));
+    const rm = q ? `<button class="okbtn ghost danger" data-act="qtyZero">${t('removeItem')}</button>` : '';
+    if(P.kp) return head(title) + `<div class="pbody" style="grid-template-columns:1fr 430px"><div class="card"><div class="muted">${nm(i)} · ${sar(i.p)}</div><div class="big num">${Number(P.v||0)}</div><span style="flex:1"></span>${rm}</div>
       <div class="card"><div class="disp num">${P.v||'0'}</div>${keys()}<button class="okbtn" data-act="qtyOk">${t('ok')}</button></div></div>`;
+    return head(title) + `<div class="pbody one"><div class="card" style="border:0;background:none;padding:0">
+      <div class="numgrid">${QUICK.map(n=>`<button class="${q===n?'on':''}" data-setq="${n}">${n}</button>`).join('')}<button class="txt" data-act="kpMode">${t('other')}</button></div>
+      <span style="flex:1"></span>${rm}</div></div>`;
   }
   if(P.t==='price'){
-    const n = Number(P.v||0), d = n-c.ref, low = n<c.floor;
+    const c = calc(), n = Number(P.v||0), d = n-c.ref, low = n<c.floor, hi = d > c.ref*RULE.hiPct;
     const n1 = (Math.floor(c.ref/10)+1)*10;
-    const chips = [[c.floor,t('lowChip')],[c.ref,t('listChip')],[n1],[n1+10],[n1+20],[n1+40],[n1+70]];
-    const msg = low ? `<div class="msg bad">${t('pLow')(c.floor)}</div>` : d>0 ? `<div class="msg up">${t('pUp')(d)}</div>` : d<0 ? `<div class="msg dn">${t('pDn')(-d)}</div>` : `<div class="msg">${t('pEq')}</div>`;
-    return head(t('priceT')) + `<div class="pbody"><div class="card"><h2>${bqName(c.nameKeys)}</h2>
-      <div class="muted">${c.bqParts.map(i=>`${nm(i)} × <span class="num">${S.cart[i.k]}</span>`).join(' · ')} · ${t('greens')}</div>
-      <div><div class="kv"><span>${t('listP')}</span><b>${sar(c.ref)}</b></div><div class="kv"><span>${t('lowP')}</span><b>${sar(c.floor)}</b></div></div>
-      <div class="muted" style="font-size:15px">${t('quick')}</div>
-      <div class="chips">${chips.map(([v,l])=>`<button class="chip ${n===v?'on':''}" data-v="${v}"><span class="num">${v}</span>${l?`<small>${l}</small>`:''}</button>`).join('')}</div>
+    const msg = low ? `<div class="msg bad">${t('pLow')(c.floor)}</div>` : hi ? `<div class="msg dn">${t('pHi')}</div>` : d>0 ? `<div class="msg up">${t('pUp')(d)}</div>` : d<0 ? `<div class="msg dn">${t('pDn')(-d)}</div>` : `<div class="msg">${t('pEq')}</div>`;
+    return head(t('priceT')) + `<div class="pbody"><div class="card"><div style="font-size:20px">${t('priceHelp')}</div>
+      <div><div class="kv"><span>${t('calcL')}</span><b>${sar(c.ref)}</b></div><div class="kv"><span>${t('lowL')}</span><b>${sar(c.floor)}</b></div></div>
+      <div class="chips">${[c.ref,n1,n1+10,n1+20,n1+40].map(v=>`<button class="chip num ${n===v?'on':''}" data-v="${v}">${v}</button>`).join('')}</div>
       ${msg}</div>
-      <div class="card"><div class="disp"><span class="num">${P.v||'0'}</span><span class="pre">${t('sar')}</span></div>${keys()}<button class="okbtn" data-act="priceOk" ${low?'disabled':''}>${t('setP')}</button></div></div>`;
-  }
-  if(P.t==='cust'){
-    const v = P.v, ok = /^5\d{8}$/.test(v), w = wal(v);
-    const shown = v ? v.replace(/(\d{3})(?=\d)/g,'$1 ') : '';
-    const st = !v ? '' : ok ? `<div class="msg up">${w.bal?t('cBal')(w.bal):t('cNew')}${w.pend?' '+t('cPend')(w.pend):''}</div>` : (v[0]!=='5'||v.length===9) ? `<div class="msg bad">${t('custBad')}</div>` : '';
-    return head(t('custT')) + `<div class="pbody"><div class="card"><div style="font-size:19px">${t('custWhy')}</div>${st}<span style="flex:1"></span>
-      <div class="muted" style="font-size:15px">${t('custTry')}</div><button class="okbtn ghost" data-act="custNone">${t('custNone')}</button></div>
-      <div class="card"><div class="disp"><span class="pre">+966</span><span class="${v?'':'ph'}">${shown||'5XX XXX XXX'}</span></div>${keys()}<button class="okbtn" data-act="custOk" ${ok?'':'disabled'}>${t('custOk')}</button></div></div>`;
+      <div class="card"><div class="disp"><span class="num">${P.v||'0'}</span><span class="pre">${t('sar')}</span></div>${keys()}<button class="okbtn" data-act="priceOk" ${low?'disabled':''}>${hi?t('setHi'):t('setP')}</button></div></div>`;
   }
   if(P.t==='pay'){
-    const x = snapshot(), r = rcRows(x);
-    const custRow = S.phone ? `<div class="msg up"><span class="ltr">+966 ${S.phone}</span>${c.earn?' · '+t('earnS')(c.earn)+' '+t('sar'):''}</div>`
-      : `<button class="okbtn ghost" data-act="cust">${ic('user')}<span>${t('addPhonePay')(c.earnIf)}</span></button>`;
-    return head(t('payT')) + `<div class="pbody"><div class="card rc"><div class="muted">${t('custPays')}</div><div class="big">${sar(c.total)}</div><table>${r.cu}</table><span style="flex:1"></span>${custRow}</div>
-      <div class="card"><h2>${t('method')}</h2><div class="pm">${['cash','mada','stc','bank'].map(m=>`<button class="${P.m===m?'on':''}" data-m="${m}">${ic(m)}<span>${t(m)}</span></button>`).join('')}</div>
-      <span style="flex:1"></span><button class="okbtn" data-act="payOk" ${P.m?'':'disabled'}>${P.m?t('confirm')(c.total,t(P.m)):t('pick')}</button></div></div>`;
+    const v = P.v, ok = okPhone(v), c = calc(v, P.useW);
+    const shown = v ? v.replace(/(\d{3})(?=\d)/g,'$1 ') : '';
+    let st = `<div class="msg">${t('custSub')}</div>`;
+    if(v && !ok && (v[0]!=='5' || v.length===9)) st = `<div class="msg bad">${t('custBad')}</div>`;
+    if(ok) st = `<div class="msg up">${c.w.bal?t('cBal')(c.w.bal):t('cNew')}${c.w.pend?' '+t('cPend')(c.w.pend):''}${c.earn?' '+t('cEarn')(c.earn):''}</div>`
+      + (c.canUse ? `<button class="okbtn ghost" style="border-color:var(--ok);color:var(--ok)" data-act="useW">${P.useW?t('undoUse'):t('use')(c.canUse)}</button>` : '');
+    return head(t('payT')) + `<div class="pbody" style="grid-template-columns:430px 1fr">
+      <div class="card"><h2>${t('custL')}</h2><div class="disp" style="height:72px;font-size:36px"><span class="pre">+966</span><span class="${v?'':'ph'}">${shown||'5XX XXX XXX'}</span></div>${keys('sm')}${st}</div>
+      <div class="card"><div class="muted">${t('custPays')}</div><div class="big">${sar(c.total)}</div><div class="names">${custNames(snapshot(v,P.useW)).join(' · ')}${c.used?` · ${t('usedL')} ${num('−'+c.used)}`:''}</div>
+        <span style="flex:1"></span><h2>${S.edit!==null?t('saveM'):t('pickM')}</h2>
+        <div class="pm big">${['cash','mada','stc','bank'].map(m=>`<button class="${P.m0===m?'on':''}" data-m="${m}">${ic(m)}<span>${t(m)}</span></button>`).join('')}</div></div></div>`;
   }
   if(P.t==='done'){
     const x = P.sale;
-    return `<div class="center"><div class="card donecard"><div class="tick">${ic('check')}</div><b style="font-size:28px">${t('doneT')}</b>
-      <div class="big">${sar(x.total)}</div><div style="font-size:19px">${describe(x)} · ${t(x.method)}</div>
-      ${x.earn?`<div class="msg up">${t('earnC')(x.earn)}</div>`:''}<div class="muted" style="font-size:15px">${t('doneSub')}</div>
-      <button class="okbtn" data-act="newSale">${t('newSale')}</button><button class="okbtn ghost" data-act="viewRc">${t('viewRc')}</button></div></div>`;
+    return `<div class="center"><div class="card donecard"><div class="tick">${ic('check')}</div><b style="font-size:28px">${P.edited?t('doneE'):t('doneT')}</b>
+      <div class="big">${sar(x.total)}</div><div style="font-size:19px">${custNames(x).join(' · ')} · ${t(x.method)}</div>
+      ${x.phone?`<div class="msg up">${x.earn?t('earnR')(x.earn)+'. ':''}${t('waNote')}</div>`:''}
+      <button class="okbtn" data-act="newSale">${t('newSale')}</button><button class="okbtn ghost" data-act="viewRc">${t('viewRc')}</button>
+      <div class="muted" style="font-size:15px">${t('editHint')}<br>${t('doneSub')}</div></div></div>`;
   }
-  if(P.t==='rc'){
-    const x = P.sale, r = rcRows(x);
-    return head(t('rcT')) + `<div class="pbody" style="grid-template-columns:1fr 1fr">
-      <div class="card rc paper"><h2>${t('rcCust')}</h2><div class="muted" style="font-size:15px">${t('rcCustSub')}</div><table>${r.cu}</table>
-        <div class="muted" style="text-align:center;font-size:15px">${x.earn?t('earnR')(x.earn)+'<br>':''}${t('thanks')}</div></div>
-      <div class="card rc"><h2>${t('rcOwn')}</h2><div class="muted" style="font-size:15px">${t('rcOwnSub')} · ${t(x.method)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</div><table>${r.ow}</table></div></div>`;
-  }
-  if(P.t==='more'){
-    return head(t('moreT')) + `<div class="pbody one"><div class="moregrid">${MORE.map(([s,i,col])=>{ const has = ITEMS.some(x=>x.sec===s);
+  if(P.t==='rc') return head(t('rcT')) + `<div class="pbody" style="grid-template-columns:1fr 1fr">${rcHTML(P.sale)}</div>`;
+  if(P.t==='more') return head(t('moreT')) + `<div class="pbody one"><div class="moregrid">${MORE.map(([s,i,col])=>{ const has = ITEMS.some(x=>x.sec===s);
       return `<button ${has?`data-sec="${s}"`:'data-act="na"'}>${ic(i,col)}<span>${t(s)}</span>${has?'':`<small>${t('naShort')}</small>`}</button>`; }).join('')}</div></div>`;
-  }
   return '';
 }
 function render(){
@@ -527,17 +559,16 @@ function render(){
   $('page').classList.toggle('show', !!P);
   $('page').innerHTML = P ? pageHTML() : '';
 }
-function toast(m){ const x = $('toast'); x.textContent = m; x.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(()=>x.classList.remove('show'), 2800); }
-function add(k,n){ S.cart[k] = Math.max(0,(S.cart[k]||0)+n); if(!S.cart[k]) delete S.cart[k]; if(n>0) S.sel = k; }
-function setQty(k,n){ if(n>0){ S.cart[k] = n; S.sel = k; } else delete S.cart[k]; }
-function resetSale(){ Object.assign(S,{cart:{},sel:null,adj:0,phone:'',useWallet:false,sec:'top'}); }
+function toast(m){ const x = $('toast'); x.textContent = m; x.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(()=>x.classList.remove('show'), 3000); }
+function setQty(k,n){ if(n>0) S.cart[k] = n; else delete S.cart[k]; }
+function resetSale(){ Object.assign(S,{cart:{},adj:0,edit:null,sec:'top'}); }
 function openPage(p){ P = p; render(); }
 function key(k){
   if(k==='C') P.v = '';
   else if(k==='⌫') P.v = P.fresh ? '' : P.v.slice(0,-1);
   else { if(P.fresh) P.v = ''; if(P.v.length < P.max) P.v += k; }
   P.fresh = false;
-  if(P.t==='cust' && P.v[0]==='0') P.v = P.v.slice(1);
+  if(P.t==='pay'){ if(P.v[0]==='0') P.v = P.v.slice(1); P.useW = false; }
   render();
 }
 document.addEventListener('click', e=>{
@@ -546,41 +577,47 @@ document.addEventListener('click', e=>{
   if(d.lang){ S.lang = DB.lang = d.lang; save(); return render(); }
   if(d.k) return key(d.k);
   if(d.v){ P.v = d.v; P.fresh = true; return render(); }
-  if(d.m){ P.m = d.m; return render(); }
-  if(d.view){ S.view = d.view; return render(); }
+  if(d.view){ if(S.edit!==null && d.view==='sales') return toast(t('editing')(hm(DB.sales[S.edit].at))); S.view = d.view; return render(); }
   if(d.sec){ if(d.sec==='more') return openPage({t:'more'}); S.sec = d.sec; P = null; return render(); }
-  if(d.add){ add(d.add, Number(d.n)); return render(); }
-  if(d.set){ setQty(d.set, Number(d.n)); return render(); }
-  if(d.qty) return openPage({t:'qty', k:d.qty, v:String(S.cart[d.qty]||''), fresh:true, max:3});
+  if(d.main){ const i = BY[d.main]; if(i.type==='stem') return openPage({t:'qty', k:i.k, v:'', max:3}); setQty(i.k, (S.cart[i.k]||0)+1); return render(); }
+  if(d.add){ setQty(d.add, (S.cart[d.add]||0)+Number(d.n)); return render(); }
+  if(d.qty) return openPage({t:'qty', k:d.qty, v:'', max:3});
+  if(d.setq){ setQty(P.k, Number(d.setq)); P = null; return render(); }
   if(d.sale) return openPage({t:'rc', sale:DB.sales[Number(d.sale)]});
-  const c = calc();
+  if(d.edit){
+    const i = Number(d.edit), x = DB.sales[i]; if(!canEdit(x)){ toast(t('lockNote')); return render(); }
+    applyWallet(x, -1);
+    S.cart = {}; [...x.parts,...x.others].forEach(r=>S.cart[r.k] = r.q);
+    Object.assign(S,{adj:x.adj, edit:i, view:'sell', sec:'top'}); return render();
+  }
+  if(d.m){
+    if(P.v && !okPhone(P.v)) return toast(t('phoneFix'));
+    const old = S.edit!==null ? DB.sales[S.edit] : null;
+    const sale = Object.assign(snapshot(P.v, P.useW), {at: old?old.at:Date.now(), method:d.m});
+    if(old){ sale.edits = [...(old.edits||[]), {at:Date.now(), total:old.total}]; DB.sales[S.edit] = sale; } else DB.sales.unshift(sale);
+    applyWallet(sale, 1); save(); resetSale(); return openPage({t:'done', sale, edited:!!old});
+  }
   switch(d.act){
     case 'na': return toast(t('na'));
     case 'fs': try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(err){} return;
-    case 'back': P = P.ret || null; return render();
+    case 'back': P = null; return render();
     case 'clear': resetSale(); return render();
+    case 'cancelEdit': applyWallet(DB.sales[S.edit], 1); resetSale(); S.view = 'sales'; return render();
     case 'wipe': DB.sales = []; DB.wallets = {'555000111':{bal:30,pend:0}}; save(); return render();
-    case 'wallet': S.useWallet = !S.useWallet; return render();
-    case 'price': return openPage({t:'price', v:String(c.bq), fresh:true, max:4});
-    case 'priceOk': S.adj = Number(P.v||0) - c.ref; P = null; return render();
+    case 'age': DB.sales.forEach(x=>x.at -= 3*3600e3); save(); return render();
+    case 'kpMode': P.kp = true; P.v = ''; return render();
     case 'qtyOk': setQty(P.k, Number(P.v||0)); P = null; return render();
     case 'qtyZero': setQty(P.k, 0); P = null; return render();
-    case 'cust': if(S.view!=='sell'){ S.view = 'sell'; } return openPage({t:'cust', v:S.phone, fresh:false, max:9, ret:P && P.t==='pay' ? P : null});
-    case 'custOk': S.phone = P.v; P = P.ret || null; return render();
-    case 'custNone': S.phone = ''; S.useWallet = false; P = P.ret || null; return render();
-    case 'pay': return openPage({t:'pay', m:null});
-    case 'payOk': {
-      const sale = Object.assign(snapshot(), {at:Date.now(), method:P.m});
-      DB.sales.unshift(sale);
-      if(sale.phone){ const w = DB.wallets[sale.phone] = wal(sale.phone); w.bal -= sale.used; w.pend += sale.earn; }
-      save(); resetSale(); return openPage({t:'done', sale});
-    }
+    case 'price': return openPage({t:'price', v:String(calc().final), fresh:true, max:4});
+    case 'priceOk': S.adj = Number(P.v||0) - calc().ref; P = null; return render();
+    case 'pay': { const old = S.edit!==null ? DB.sales[S.edit] : null; return openPage({t:'pay', v:old?old.phone:'', useW:!!(old&&old.used), m0:old?old.method:null, max:9}); }
+    case 'useW': P.useW = !P.useW; return render();
     case 'newSale': P = null; S.view = 'sell'; return render();
     case 'viewRc': return openPage({t:'rc', sale:P.sale});
   }
 });
 /* tablet stage */
-const fitEl = $('fit'), bezel = $('bezel'), root = document.documentElement;
+const bezel = $('bezel'), root = document.documentElement;
 function fit(){
   const q = new URLSearchParams(location.search).get('frame');
   const w = innerWidth, h = innerHeight;
