@@ -237,6 +237,20 @@ div.tile{cursor:default}
 .sedit small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
 .slock{text-align:center;color:var(--muted);font-size:14.5px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+/* v4: payment, split, whatsapp preview */
+.pm.big button:not(.wide){height:clamp(96px,calc(var(--H) - 540px),150px)}
+.pm .wide{grid-column:1/-1;height:72px!important;flex-direction:row;font-size:19px;gap:12px}
+.sboxes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sbox{height:124px;border-radius:16px;border:1.5px solid var(--line2);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:600}
+.sbox b{font-size:32px}
+.sbox.on{border:2.5px solid var(--brand);background:var(--tint);color:var(--brand)}
+.stat .sub{font-size:14.5px;color:var(--muted);font-weight:500}
+.wa{background:#E2F7CB;border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.6}
+.wa p{margin:4px 0}
+.wadoc{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.75);border-radius:10px;padding:10px;font-weight:600;margin-bottom:6px}
+.wabtns{display:grid;gap:6px}
+.wabtns span{background:#fff;border:1.5px solid var(--line2);border-radius:12px;text-align:center;padding:9px;color:#1F6FB2;font-weight:600;font-size:17px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}button:active:not(:disabled){transform:none}}
 </style>
 </head>
@@ -293,6 +307,13 @@ const ic = (k,c='currentColor',cls='') => `<svg class="${cls}" viewBox="0 0 24 2
 const CATS = [['top','star','#8A6A00'],['flowers','flower','#B03060'],['wrap','wrap','#8A3A0B'],['balloons','balloon','#4A3A8C'],['cards','card','#8A3A0B'],['vases','vase','#1E7A52'],['more','more','#6B5E63']];
 const MORE = [['ready','ready','#6E1F3A'],['gifts','gift','#8A5A00'],['decor','decor','#B03060'],['party','party','#A97F12'],['contracts','doc','#1F4B7A'],['website','globe','#1F6FB2']];
 IC.plus = '<path d="M12 5v14M5 12h14"/>';
+IC.split = '<rect x="3" y="5" width="13" height="9" rx="2"/><rect x="8" y="10" width="13" height="9" rx="2"/>';
+const SUN = new URLSearchParams(location.search).get('day')==='sun' || new Date().getDay()===0;   // contracts show on Sundays only
+MORE.splice(MORE.findIndex(m=>m[0]==='contracts'),1);
+if(SUN) CATS.splice(1,0,['contracts','doc','#1F4B7A']);
+/* the WhatsApp receipt is always in Arabic, whatever the cashier language */
+const WA = {pdf:'فاتورة أموريا.pdf', hi:'شكراً لزيارتك أموريا 🌷', tot:a=>`فاتورتك: ${a} ريال.`, earn:a=>`انضاف لك ${a} ريال رصيد أموريا، يتفعل بعد 24 ساعة وتقدر تستخدمه في طلبك الجاي.`,
+  join:'سجلناك في رصيد أموريا: تكسب 10% على أي فاتورة من 50 ريال.', b1:'كم رصيدي؟', b2:'ذكرني بمناسبة'};
 const T = {
  en:{demo:'Trial copy', fs:'Full screen', frame:'Shown at the cashier tablet size (1280 × 800). On the tablet itself it fills the screen.',
   sell:'Sell', salesN:"Today's sales",
@@ -307,7 +328,9 @@ const T = {
   pLow:f=>`Not allowed. The lowest price is ${f} SAR.`, pHi:'This price is much higher than the items entered. Check that you entered all the flowers.', setP:'Use this price', setHi:'The price is right, use it',
   payT:'Payment', custL:'Customer mobile (optional)', custSub:'Earns 10% balance and gets the receipt on WhatsApp.', cNew:'New customer.', cBal:b=>`Balance: ${b} SAR.`, cPend:p=>`${p} SAR more unlocks after 24 hours.`, cEarn:a=>`Earns ${a} SAR from this bill.`,
   use:a=>`Use ${a} SAR of the balance`, undoUse:'Do not use the balance', custBad:'9 digits, starting with 5', phoneFix:'The mobile number is not complete. Finish it or clear it.',
-  custPays:'Customer pays', pickM:'Press the payment method to save the sale', saveM:'Press the payment method to save the changes', cash:'Cash', mada:'Mada card', stc:'STC Pay', bank:'Bank transfer',
+  custPays:'Customer pays', pickM:'Press the payment method to save the sale', saveM:'Press the payment method to save the changes', cash:'Cash', mada:'Mada / transfer', split:'Part cash, part Mada / transfer', splitT:'Cash + Mada / transfer', due:'To pay', splitHelp:'Type one amount. The other is calculated for you.', half:'Half and half',
+  splitOk:(a,b)=>`Save · cash ${a} + Mada / transfer ${b}`, splitBad:'Type an amount lower than the total.', mSplit:(a,b)=>`Cash ${a} + Mada / transfer ${b}`, today:'Today',
+  waT:'WhatsApp message to the customer', waSub:'Sent automatically after the sale', waNo:'No mobile number, so no message is sent.',
   doneT:'Done · sale saved', doneE:'Done · changes saved', doneSub:'Trial copy. Nothing was recorded in the real system.', waNote:'In the real cashier the customer gets the receipt and balance on WhatsApp.',
   editHint:"Made a mistake? You can edit it from Today's sales for 2 hours.", newSale:'New sale', viewRc:'View the receipt',
   rcT:'Receipt', rcCust:'Customer receipt', rcCustSub:'No details and no item prices', rcOwn:'Internal record', rcOwnSub:'Only the owner sees this', bqGen:'Flower bouquet', incl:a=>`Includes ${a} SAR discount`,
@@ -329,7 +352,9 @@ const T = {
   pLow:f=>`ما ينفع. أقل سعر مسموح ${f} ريال.`, pHi:'السعر أعلى بكثير من الأصناف المسجلة. تأكد إنك سجلت كل الورد.', setP:'اعتماد السعر', setHi:'السعر صحيح، اعتمد',
   payT:'الدفع', custL:'جوال العميل (اختياري)', custSub:'يكسب 10% رصيد وتوصله الفاتورة واتساب.', cNew:'عميل جديد.', cBal:b=>`رصيده ${b} ريال.`, cPend:p=>`وفيه ${p} ريال تتفعل بعد 24 ساعة.`, cEarn:a=>`يكسب ${a} ريال من هالفاتورة.`,
   use:a=>`استخدم ${a} ريال من رصيده`, undoUse:'لا تستخدم الرصيد', custBad:'9 أرقام ويبدأ بـ 5', phoneFix:'رقم الجوال ناقص. كمله أو امسحه.',
-  custPays:'العميل يدفع', pickM:'اضغط طريقة الدفع وتنحفظ البيعة', saveM:'اضغط طريقة الدفع وينحفظ التعديل', cash:'كاش', mada:'مدى', stc:'STC Pay', bank:'تحويل بنكي',
+  custPays:'العميل يدفع', pickM:'اضغط طريقة الدفع وتنحفظ البيعة', saveM:'اضغط طريقة الدفع وينحفظ التعديل', cash:'كاش', mada:'مدى / تحويل', split:'جزء كاش وجزء مدى / تحويل', splitT:'كاش + مدى / تحويل', due:'المطلوب', splitHelp:'اكتب مبلغ واحد، والثاني ينحسب لحاله.', half:'نص ونص',
+  splitOk:(a,b)=>`حفظ · كاش ${a} + مدى / تحويل ${b}`, splitBad:'اكتب مبلغ أقل من المطلوب.', mSplit:(a,b)=>`كاش ${a} + مدى / تحويل ${b}`, today:'اليوم',
+  waT:'رسالة الواتساب للعميل', waSub:'توصله تلقائي بعد البيعة', waNo:'ما فيه رقم جوال، فما توصله رسالة.',
   doneT:'تم · انحفظت البيعة', doneE:'تم · انحفظ التعديل', doneSub:'نسخة تجربة. ما تسجل شي في النظام الفعلي.', waNote:'في الكاشير الفعلي توصله الفاتورة ورصيده على الواتساب.',
   editHint:'غلطت؟ تقدر تعدلها من «مبيعات اليوم» خلال ساعتين.', newSale:'بيعة جديدة', viewRc:'عرض الفاتورة',
   rcT:'الفاتورة', rcCust:'فاتورة العميل', rcCustSub:'بدون تفاصيل وبدون أسعار الأصناف', rcOwn:'السجل الداخلي', rcOwnSub:'يشوفه المالك بس', bqGen:'بوكيه ورد', incl:a=>`شامل خصم ${a} ريال`,
@@ -374,7 +399,7 @@ const RULE = {maxDiscPct:.12, hiPct:.6, editMs:2*3600e3, earnPct:.10, earnMin:50
 const QUICK = [1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50];
 
 /* trial storage: this device only */
-const KEY = 'amoria_trial_v3';
+const KEY = 'amoria_trial_v4';
 let DB = {sales:[], wallets:{'555000111':{bal:30,pend:0}}, lang:'ar'};
 try{ const r = JSON.parse(localStorage.getItem(KEY)||'null'); if(r && Array.isArray(r.sales)) DB = Object.assign(DB, r); }catch(e){}
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} };
@@ -390,6 +415,7 @@ const nm = i => i[S.lang];
 const num = n => `<span class="num">${n}</span>`;
 const sar = n => `${num(n)} ${t('sar')}`;
 const hm = ms => new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const methodTxt = x => x.method==='split' ? t('mSplit')(x.pay.cash, x.pay.mada) : t(x.method);
 const canEdit = x => Date.now()-x.at < RULE.editMs && new Date(x.at).toDateString()===new Date().toDateString();
 
 function calc(ph='', useW=false){
@@ -449,7 +475,7 @@ function sellHTML(){
   const cats = CATS.map(([s,i,col])=>{
     const on = S.sec===s || (s==='more' && inMore);
     const n = ITEMS.filter(x=>x.sec===s).reduce((a,x)=>a+(S.cart[x.k]||0),0);
-    return `<button role="tab" data-sec="${s}" aria-selected="${on}">${ic(i, on?'currentColor':col)}<span>${s==='more'&&inMore?t(S.sec):t(s)}</span>${n?`<span class="cnt num">${n}</span>`:''}</button>`;
+    return `<button role="tab" data-sec="${s}" aria-selected="${on}">${ic(i, on?'currentColor':col)}<span>${s==='more'&&inMore?t(S.sec):t(s)}</span>${n?`<span class="cnt num">${n}</span>`:s==='contracts'?`<span class="cnt">${t('today')}</span>`:''}</button>`;
   }).join('');
   const list = S.sec==='top' ? TOP.map(k=>BY[k]) : ITEMS.filter(i=>i.sec===S.sec);
   const grid = list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : `<p class="note">${t('na')}</p>`;
@@ -459,7 +485,7 @@ function sellHTML(){
   else lines = c.bqParts.map(line).join('') + (c.isBq?`<div class="row auto"><span>${t('greens')}</span><span class="amt num">${c.greens}</span></div>`:'') + c.others.map(line).join('');
   const l2 = S.adj>0 ? `<div class="l2 up">${t('up')(c.ref,S.adj)}</div>` : S.adj<0 ? `<div class="l2 dn">${t('dn')(c.ref,-S.adj)}</div>` : '';
   const ed = S.edit!==null ? `<div class="editbar"><span>${t('editing')(hm(DB.sales[S.edit].at))}</span><button data-act="cancelEdit">${t('cancel')}</button></div>` : '';
-  return `<section class="prod"><div class="cats" role="tablist">${cats}</div><div class="gridwrap" id="gw">${grid}</div></section>
+  return `<section class="prod"><div class="cats" role="tablist" style="grid-template-columns:repeat(${CATS.length},1fr)">${cats}</div><div class="gridwrap" id="gw">${grid}</div></section>
     <aside class="bill"><div class="bhead"><b>${t('bill')}</b>${c.pcs&&S.edit===null?`<button class="linkbtn" data-act="clear">${t('clear')}</button>`:''}</div>
       ${ed}<div class="lines" id="lines">${lines}</div>
       <div class="fin"><div class="l1"><span>${S.adj?t('finalP'):t('total')}</span><span>${sar(c.final)}</span></div>${l2}</div>
@@ -475,11 +501,11 @@ function salesHTML(){
     const left = RULE.editMs-(Date.now()-x.at), m = Math.max(0,Math.ceil(left/60000));
     const side = canEdit(x) ? `<button class="sedit" data-edit="${i}">${t('edit')}<small>${t('left')(`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`)}</small></button>` : `<div class="slock">${ic('lock')}<div>${t('locked')}</div></div>`;
     return `<div class="swrap"><button class="srow" data-sale="${i}"><span class="num muted">${hm(x.at)}</span>
-     <span class="d"><b>${describe(x)}</b><small>${t(x.method)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</small></span>
+     <span class="d"><b>${describe(x)}</b><small>${methodTxt(x)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</small></span>
      <span class="tags">${saleTags(x)}</span><span class="a">${sar(x.total)}</span></button>${side}</div>`; }).join('');
   return `<section class="sales"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="flex:1"><b style="font-size:23px">${t('salesT')}</b><div class="muted" style="font-size:15px">${t('lockNote')}</div></span>
       ${L.length?`<button class="linkbtn" data-act="age">${t('age')}</button><button class="linkbtn" data-act="wipe">${t('sClear')}</button>`:''}</div>
-    <div class="stats"><div class="stat"><small>${t('sCount')}</small><b class="num">${L.length}</b></div><div class="stat"><small>${t('sTotal')}</small><b>${sar(tot)}</b></div>
+    <div class="stats"><div class="stat"><small>${t('sCount')}</small><b class="num">${L.length}</b></div><div class="stat"><small>${t('sTotal')}</small><b>${sar(tot)}</b><div class="sub">${t('cash')} ${num(L.reduce((s,x)=>s+x.pay.cash,0))} · ${t('mada')} ${num(L.reduce((s,x)=>s+x.pay.mada,0))}</div></div>
       <div class="stat"><small>${t('sPhone')}</small><b class="num">${ph} / ${L.length}${L.length?` · ${Math.round(ph/L.length*100)}%`:''}</b></div></div>
     <div class="slist">${rows||`<div class="empty">${t('sEmpty')}</div>`}</div></section>`;
 }
@@ -501,7 +527,7 @@ function rcHTML(x){
   const notes = [x.hi?`<div class="msg dn">${t('hiFlag')}</div>`:'', x.edits&&x.edits.length?`<div class="msg">${t('edited')(x.edits.length)} · ${x.edits.map(e=>`${hm(e.at)} ${t('was')(e.total)}`).join(' · ')}</div>`:''].join('');
   return `<div class="card rc paper"><h2>${t('rcCust')}</h2><div class="muted" style="font-size:15px">${t('rcCustSub')}</div><table>${cu}</table>
       <div class="muted" style="text-align:center;font-size:15px">${x.adj<0?t('incl')(-x.adj)+'<br>':''}${x.earn?t('earnR')(x.earn)+'<br>':''}${t('thanks')}</div></div>
-    <div class="card rc"><h2>${t('rcOwn')}</h2><div class="muted" style="font-size:15px">${t('rcOwnSub')} · ${hm(x.at)} · ${t(x.method)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</div><table>${ow}</table>${notes}</div>`;
+    <div class="card rc"><h2>${t('rcOwn')}</h2><div class="muted" style="font-size:15px">${t('rcOwnSub')} · ${hm(x.at)} · ${methodTxt(x)} · ${x.phone?`<span class="ltr">+966 ${x.phone}</span>`:t('noNum')}</div><table>${ow}</table>${notes}</div>`;
 }
 function pageHTML(){
   if(P.t==='qty'){
@@ -534,17 +560,36 @@ function pageHTML(){
       <div class="card"><h2>${t('custL')}</h2><div class="disp" style="height:72px;font-size:36px"><span class="pre">+966</span><span class="${v?'':'ph'}">${shown||'5XX XXX XXX'}</span></div>${keys('sm')}${st}</div>
       <div class="card"><div class="muted">${t('custPays')}</div><div class="big">${sar(c.total)}</div><div class="names">${custNames(snapshot(v,P.useW)).join(' · ')}${c.used?` · ${t('usedL')} ${num('−'+c.used)}`:''}</div>
         <span style="flex:1"></span><h2>${S.edit!==null?t('saveM'):t('pickM')}</h2>
-        <div class="pm big">${['cash','mada','stc','bank'].map(m=>`<button class="${P.m0===m?'on':''}" data-m="${m}">${ic(m)}<span>${t(m)}</span></button>`).join('')}</div></div></div>`;
+        <div class="pm big">${['cash','mada'].map(m=>`<button class="${P.m0===m?'on':''}" data-m="${m}">${ic(m)}<span>${t(m)}</span></button>`).join('')}
+          <button class="wide ${P.m0==='split'?'on':''}" data-act="split">${ic('split')}<span>${t('split')}</span></button></div></div></div>`;
+  }
+  if(P.t==='split'){
+    const c = calc(P.ret.v, P.ret.useW), a = Number(P.v||0), ok = a>0 && a<c.total, o = ok ? c.total-a : 0;
+    const amt = side => P.side===side ? a : o;
+    const box = side => `<button class="sbox ${P.side===side?'on':''}" data-side="${side}">${ic(side)}<span>${t(side)}</span><b>${sar(amt(side))}</b></button>`;
+    return head(t('splitT')) + `<div class="pbody"><div class="card"><div class="muted">${t('due')}</div><div class="big">${sar(c.total)}</div>
+        <div class="sboxes">${box('cash')}${box('mada')}</div><div style="font-size:18px">${t('splitHelp')}</div>
+        <div class="chips"><button class="chip" style="font-size:19px" data-v="${Math.round(c.total/2)}">${t('half')}</button></div>
+        ${a>=c.total?`<div class="msg bad">${t('splitBad')}</div>`:''}</div>
+      <div class="card"><div class="disp"><span class="num">${P.v||'0'}</span><span class="pre">${t(P.side)}</span></div>${keys()}
+        <button class="okbtn" data-act="splitOk" ${ok?'':'disabled'}>${ok?t('splitOk')(amt('cash'),amt('mada')):t('splitT')}</button></div></div>`;
   }
   if(P.t==='done'){
     const x = P.sale;
     return `<div class="center"><div class="card donecard"><div class="tick">${ic('check')}</div><b style="font-size:28px">${P.edited?t('doneE'):t('doneT')}</b>
-      <div class="big">${sar(x.total)}</div><div style="font-size:19px">${custNames(x).join(' · ')} · ${t(x.method)}</div>
+      <div class="big">${sar(x.total)}</div><div style="font-size:19px">${custNames(x).join(' · ')} · ${methodTxt(x)}</div>
       ${x.phone?`<div class="msg up">${x.earn?t('earnR')(x.earn)+'. ':''}${t('waNote')}</div>`:''}
       <button class="okbtn" data-act="newSale">${t('newSale')}</button><button class="okbtn ghost" data-act="viewRc">${t('viewRc')}</button>
       <div class="muted" style="font-size:15px">${t('editHint')}<br>${t('doneSub')}</div></div></div>`;
   }
-  if(P.t==='rc') return head(t('rcT')) + `<div class="pbody" style="grid-template-columns:1fr 1fr">${rcHTML(P.sale)}</div>`;
+  if(P.t==='rc'){
+    const x = P.sale;
+    const wa = x.phone ? `<div class="card"><h2>${t('waT')}</h2><div class="muted" style="font-size:15px">${t('waSub')} · <span class="ltr">+966 ${x.phone}</span></div>
+        <div class="wa" dir="rtl" lang="ar"><div class="wadoc">${ic('doc')}<span>${WA.pdf}</span></div><p>${WA.hi}</p><p>${WA.tot(x.total)}</p><p>${x.earn?WA.earn(x.earn):WA.join}</p></div>
+        <div class="wabtns" dir="rtl" lang="ar"><span>${WA.b1}</span><span>${WA.b2}</span></div></div>`
+      : `<div class="card"><h2>${t('waT')}</h2><div class="muted">${t('waNo')}</div></div>`;
+    return head(t('rcT')) + `<div class="pbody" style="grid-template-columns:1fr 1fr 1fr">${rcHTML(x)}${wa}</div>`;
+  }
   if(P.t==='more') return head(t('moreT')) + `<div class="pbody one"><div class="moregrid">${MORE.map(([s,i,col])=>{ const has = ITEMS.some(x=>x.sec===s);
       return `<button ${has?`data-sec="${s}"`:'data-act="na"'}>${ic(i,col)}<span>${t(s)}</span>${has?'':`<small>${t('naShort')}</small>`}</button>`; }).join('')}</div></div>`;
   return '';
@@ -558,6 +603,13 @@ function render(){
   keep.forEach(([id,y])=>{ if($(id)) $(id).scrollTop = y; });
   $('page').classList.toggle('show', !!P);
   $('page').innerHTML = P ? pageHTML() : '';
+}
+function finish(pp, method, cashAmt){
+  const old = S.edit!==null ? DB.sales[S.edit] : null;
+  const sale = Object.assign(snapshot(pp.v, pp.useW), {at: old?old.at:Date.now(), method});
+  sale.pay = method==='split' ? {cash:cashAmt, mada:sale.total-cashAmt} : {cash:method==='cash'?sale.total:0, mada:method==='mada'?sale.total:0};
+  if(old){ sale.edits = [...(old.edits||[]), {at:Date.now(), total:old.total}]; DB.sales[S.edit] = sale; } else DB.sales.unshift(sale);
+  applyWallet(sale, 1); save(); resetSale(); openPage({t:'done', sale, edited:!!old});
 }
 function toast(m){ const x = $('toast'); x.textContent = m; x.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(()=>x.classList.remove('show'), 3000); }
 function setQty(k,n){ if(n>0) S.cart[k] = n; else delete S.cart[k]; }
@@ -590,17 +642,15 @@ document.addEventListener('click', e=>{
     S.cart = {}; [...x.parts,...x.others].forEach(r=>S.cart[r.k] = r.q);
     Object.assign(S,{adj:x.adj, edit:i, view:'sell', sec:'top'}); return render();
   }
-  if(d.m){
-    if(P.v && !okPhone(P.v)) return toast(t('phoneFix'));
-    const old = S.edit!==null ? DB.sales[S.edit] : null;
-    const sale = Object.assign(snapshot(P.v, P.useW), {at: old?old.at:Date.now(), method:d.m});
-    if(old){ sale.edits = [...(old.edits||[]), {at:Date.now(), total:old.total}]; DB.sales[S.edit] = sale; } else DB.sales.unshift(sale);
-    applyWallet(sale, 1); save(); resetSale(); return openPage({t:'done', sale, edited:!!old});
-  }
+  if(d.side){ P.side = d.side; P.v = ''; return render(); }
+  if(d.m){ if(P.v && !okPhone(P.v)) return toast(t('phoneFix')); return finish(P, d.m); }
   switch(d.act){
     case 'na': return toast(t('na'));
     case 'fs': try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }catch(err){} return;
-    case 'back': P = null; return render();
+    case 'back': P = P.ret || null; return render();
+    case 'split': { if(P.v && !okPhone(P.v)) return toast(t('phoneFix')); const old = S.edit!==null ? DB.sales[S.edit] : null;
+      return openPage({t:'split', ret:P, side:'cash', v:old&&old.method==='split'?String(old.pay.cash):'', fresh:true, max:4}); }
+    case 'splitOk': { const c = calc(P.ret.v, P.ret.useW), a = Number(P.v||0); return finish(P.ret, 'split', P.side==='cash' ? a : c.total-a); }
     case 'clear': resetSale(); return render();
     case 'cancelEdit': applyWallet(DB.sales[S.edit], 1); resetSale(); S.view = 'sales'; return render();
     case 'wipe': DB.sales = []; DB.wallets = {'555000111':{bal:30,pend:0}}; save(); return render();
