@@ -1,6 +1,6 @@
-# Amoria cashier — trial copy
+# Amoria cashier — test copy
 
-A self-contained trial of the new cashier sell screen. Test only: nothing is saved to the real system, sales stay on the device that opens the page.
+The cashier pages served for testing before they are published on Netlify. `index.html` is the sign-in and shift screens, `sell.html` is the new sell and stock-count screen, `trial.html` is the earlier stand-alone demo (saves nothing).
 
 This branch is separate from the Rihla project and can be deleted at any time.
 
