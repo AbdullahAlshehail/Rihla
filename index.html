@@ -312,8 +312,7 @@ const SUN = new URLSearchParams(location.search).get('day')==='sun' || new Date(
 MORE.splice(MORE.findIndex(m=>m[0]==='contracts'),1);
 if(SUN) CATS.splice(1,0,['contracts','doc','#1F4B7A']);
 /* the WhatsApp receipt is always in Arabic, whatever the cashier language */
-const WA = {pdf:'فاتورة أموريا.pdf', hi:'شكراً لزيارتك أموريا 🌷', tot:a=>`فاتورتك: ${a} ريال.`, earn:a=>`انضاف لك ${a} ريال رصيد أموريا، يتفعل بعد 24 ساعة وتقدر تستخدمه في طلبك الجاي.`,
-  join:'سجلناك في رصيد أموريا: تكسب 10% على أي فاتورة من 50 ريال.', b1:'كم رصيدي؟', b2:'ذكرني بمناسبة'};
+const WA = {pdf:'فاتورة أموريا.pdf', hi:'شكراً لزيارتك أموريا 🌷', tot:a=>`فاتورتك مرفقة: ${a} ريال.`, earn:a=>`انضاف لرصيدك في أموريا ${a} ريال، يتفعل بعد 24 ساعة.`, b1:'كم رصيدي؟'};
 const T = {
  en:{demo:'Trial copy', fs:'Full screen', frame:'Shown at the cashier tablet size (1280 × 800). On the tablet itself it fills the screen.',
   sell:'Sell', salesN:"Today's sales",
@@ -585,8 +584,8 @@ function pageHTML(){
   if(P.t==='rc'){
     const x = P.sale;
     const wa = x.phone ? `<div class="card"><h2>${t('waT')}</h2><div class="muted" style="font-size:15px">${t('waSub')} · <span class="ltr">+966 ${x.phone}</span></div>
-        <div class="wa" dir="rtl" lang="ar"><div class="wadoc">${ic('doc')}<span>${WA.pdf}</span></div><p>${WA.hi}</p><p>${WA.tot(x.total)}</p><p>${x.earn?WA.earn(x.earn):WA.join}</p></div>
-        <div class="wabtns" dir="rtl" lang="ar"><span>${WA.b1}</span><span>${WA.b2}</span></div></div>`
+        <div class="wa" dir="rtl" lang="ar"><div class="wadoc">${ic('doc')}<span>${WA.pdf}</span></div><p>${WA.hi}</p><p>${WA.tot(x.total)}</p>${x.earn?`<p>${WA.earn(x.earn)}</p>`:''}</div>
+        <div class="wabtns" dir="rtl" lang="ar"><span>${WA.b1}</span></div></div>`
       : `<div class="card"><h2>${t('waT')}</h2><div class="muted">${t('waNo')}</div></div>`;
     return head(t('rcT')) + `<div class="pbody" style="grid-template-columns:1fr 1fr 1fr">${rcHTML(x)}${wa}</div>`;
   }
